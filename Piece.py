@@ -29,15 +29,14 @@ class Piece:
         self.block_length = int(block_length)
 
     # row corresponds to y value - col corresponds to x value
-    # returns (rect, color) based on row,col
+    # @returns (rect, color) based on row,col
     def get_block(self, row, col, piece_index):
         #convert row,col to x,y values
-        print(self.topleft, row, col, piece_index, self.block_length)
         x = self.topleft + (col * self.block_length)
         y = self.topright + (row * self.block_length)
         return (Rect(x,y, self.block_length, self.block_length), self.colors[piece_index])
 
-    # Returns an array of (row,col, piece_index) based on block and spawn position
+    # @Returns an array of (row,col, piece_index) based on block and spawn position
     def create_piece(self, piece_index):
         blocks = []
         for row, col in self.shape[piece_index]:

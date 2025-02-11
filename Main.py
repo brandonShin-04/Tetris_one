@@ -2,6 +2,7 @@
 from random import randrange
 import pygame
 from Board import Board
+from Events import Events
 
 # pygame setup
 pygame.init()
@@ -11,6 +12,7 @@ running = True
 
 board = Board(pygame, screen)
 start = False
+events = Events(pygame, board)
 
 
 while running:
@@ -49,7 +51,7 @@ while running:
     screen.fill("black")
 
     # RENDER YOUR GAME HERE
-    board.draw_game()
+    board.draw_game(start)
 
     # flip() the display to put your work on screen
     pygame.display.flip()

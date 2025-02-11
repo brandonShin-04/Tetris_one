@@ -1,4 +1,3 @@
-import math
 import pygame
 from Piece import Piece
 
@@ -22,9 +21,11 @@ class Board:
         self.cur_piece = [] #type (row, col, piece_index)
 
     #Draws board with gridlines and then updates all the tetris piece
-    def draw_game(self):
+    def draw_game(self, start):
         # we want to draw all the pieces than the grid over it so the gridlines can show
-        self.draw_piece() 
+        if start:
+            self.draw_piece() 
+            self.draw_hologram()
 
         pygame.draw.rect(self.screen, (255,255,255), self.grid, width = 2)
 
@@ -38,6 +39,7 @@ class Board:
             y = self.grid.top + row * self.grid.height / 20
             pygame.draw.line(self.screen, (55, 55, 55), (self.grid.left, y), (self.grid.right, y))
 
+    #draws all the blocks on the board
     def draw_piece(self):
         #draw the current pieces and their positions
         for piece in self.cur_piece:
@@ -51,11 +53,22 @@ class Board:
                     block = self.piece.get_block(row, col, c)
                     pygame.draw.rect(self.screen, block[1], block[0])
 
+    #calculates the hologram position and then draws it
+    def draw_hologram(self):
+        hologram = self.cur_piece[:]
+
+        while self.check_valid(pieces = hologram, dr = 1):
+            hologram = [(row + 1, col, block_index) for row, col, block_index in hologram]
+            
+        for piece in hologram:
+            block = self.piece.get_block(piece[0], piece[1], piece[2])
+            pygame.draw.rect(self.screen, (*block[1],50), block[0], width = 3)
+    
+    #sets the current piece
     def initialize_piece(self, piece_index):
         self.cur_piece = self.piece.create_piece(piece_index)
     
-    #move current piece down 1
-    #@returns True if sucessfully moved down
+    #move current piece down 1 returns True if sucessfully moved down
     def move_down(self):
         #checks if every block can move down
         if self.check_valid(dr = 1):
@@ -69,12 +82,12 @@ class Board:
 
         return False
 
+    #drops block all the way down
     def drop(self):
         while self.move_down():
             pass
                 
-    #move current piece right 1
-    #@returns True if sucessfully moved down
+    #move current piece right 1 returns True if sucessfully moved down
     def move_horizontal(self, dc):
         #checks if every block can move right
         if self.check_valid(dc = dc):
@@ -86,6 +99,7 @@ class Board:
             return True
 
         return False
+    
     #check if row,col position is valid within the grid
     def check_valid(self, pieces = None, dr = 0, dc = 0):
         if pieces:
@@ -107,6 +121,7 @@ class Board:
             
         return True
 
+    #rotates block clockwise or anticlockwise and finds a valid position
     def rotate(self, clockwise):
         if self.cur_piece[0][2] == 3:
             return

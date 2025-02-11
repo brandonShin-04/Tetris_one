@@ -65,9 +65,10 @@ class Board:
             block = self.piece.get_block(piece[0], piece[1], piece[2])
             pygame.draw.rect(self.screen, (*block[1],50), block[0], width = 2)
     
-    #sets the current piece
+    #sets the current piece. Returns True if new piece can be made
     def initialize_piece(self, piece_index):
         self.cur_piece = self.piece.create_piece(piece_index)
+        return self.check_valid()
     
     #move current piece down 1 returns True if sucessfully moved down
     def move_down(self):
@@ -147,12 +148,14 @@ class Board:
 
         return False  # Rotation not possible
     
-    #locks the piece in 
+    #locks the piece in.
     def lock_piece(self):
         for row, col, i in self.cur_piece:
             self.board[row][col] = i
         
-        self.initialize_piece(randrange(7))
+        return self.initialize_piece(randrange(7))
+
+
 
     def clear_lines(self):
         filtered_array = [row for row in self.board if -1 in row]

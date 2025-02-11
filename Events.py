@@ -10,18 +10,26 @@ class Events:
     score = 0
 
     DROP_PIECE = pygame.USEREVENT + 1
-    GAME_OVER = pygame.USEREVENT + 2
 
-    def __init__(self, pygame : pygame, board : Board):
+    def __init__(self, pygame : pygame, board : Board, screen : pygame.surface.Surface):
         self.pygame = pygame
         self.board = board
+        self.screen = screen
+
         self.update_timers()
 
+        self.start = False
+        self.game_over = False
         self.score = 0
         self.level = 0
         self.lines_cleared = 0
 
         self.lock = False
+        pygame.font.init()
+
+        self.font = pygame.font.Font(None, 36) 
+        self.game_over_font = pygame.font.Font(None, 100) 
+
     
     def update_timers(self):
         interval = int((self.G / self.gs[self.level] * 1000) / 60)
@@ -34,14 +42,17 @@ class Events:
     def handle_DROP_PEICE_event(self):
         if not self.board.move_down():
             if self.lock:
-                self.update_score(self.handle_lock_piece())
+                self.handle_lock_piece()
             else:
                 self.lock = True
-
-        self.lock = False
+        else:
+            self.lock = False
     
     def handle_lock_piece(self):
-        self.board.lock_piece()
+        if not self.board.lock_piece():
+            self.start = False
+            self.game_over = True
+            
         self.update_score(self.board.clear_lines())
         self.update_timers()
         self.lock = False
@@ -62,3 +73,22 @@ class Events:
         if self.lines_cleared >= level * 5:
             self.level += 1
             self.lines_cleared = 0
+        
+    
+    def update_text(self):
+        text_surface = self.font.render(str(self.score), True, (255, 255, 255))
+        text_rect = text_surface.get_rect(topleft=(215, 500))
+
+        text_surface_2 = self.font.render("level: " + str(self.level + 1), True, (255, 255, 255))
+        text_rect_2 = text_surface_2.get_rect(topleft=(215, 535))
+        self.screen.blit(text_surface, text_rect)
+        self.screen.blit(text_surface_2, text_rect_2)
+
+        if self.game_over:
+            text_surface_3 = self.game_over_font.render("GAME OVER", True, (255, 255, 255))
+            text_rect_3 = text_surface_3.get_rect(
+                            center = (self.screen.get_width() // 2, self.screen.get_height() // 2))
+            self.screen.blit(text_surface_3, text_rect_3)
+
+    
+        

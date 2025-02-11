@@ -11,13 +11,9 @@ clock = pygame.time.Clock()
 running = True
 
 board = Board(pygame, screen)
-start = False
 
-events = Events(pygame, board)
+events = Events(pygame, board, screen)
 
-pygame.font.init()
-font = pygame.font.Font(None, 36) 
-game_over_font = pygame.font.Font(None, 100) 
 
 
 while running:
@@ -29,12 +25,12 @@ while running:
             
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_p:
-                start = True
+                events.start = True
                 events.update_timers()
                 piece_index = randrange(7)
                 board.initialize_piece(piece_index)
 
-            if start:
+            if events.start:
                 if event.key == pygame.K_s:
                     board.move_down()
                 
@@ -60,13 +56,8 @@ while running:
     screen.fill("black")
 
     # RENDER YOUR GAME HERE
-    board.draw_game(start)
-    text_surface = font.render(str(events.score), True, (255, 255, 255))
-    text_rect = text_surface.get_rect(center=(215, 500))
-    text_surface_2 = font.render("level: " + str(events.level + 1), True, (255, 255, 255))
-    text_rect_2 = text_surface_2.get_rect(center=(250, 535))
-    screen.blit(text_surface, text_rect)
-    screen.blit(text_surface_2, text_rect_2)
+    board.draw_game(events.start)
+    events.update_text()
 
     # flip() the display to put your work on screen
     pygame.display.flip()

@@ -1,4 +1,5 @@
 # Example file showing a basic pygame "game loop"
+from random import randrange
 import pygame
 from Board import Board
 
@@ -17,6 +18,12 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+            
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_p:
+                start = True
+                piece_index = randrange(7)
+                board.initialize_piece(piece_index)
 
     # fill the screen with a color to wipe away anything from last frame
     screen.fill("black")

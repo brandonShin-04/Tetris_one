@@ -1,4 +1,5 @@
 import pygame
+from random import randrange
 from Piece import Piece
 
 class Board:
@@ -62,7 +63,7 @@ class Board:
             
         for piece in hologram:
             block = self.piece.get_block(piece[0], piece[1], piece[2])
-            pygame.draw.rect(self.screen, (*block[1],50), block[0], width = 3)
+            pygame.draw.rect(self.screen, (*block[1],50), block[0], width = 2)
     
     #sets the current piece
     def initialize_piece(self, piece_index):
@@ -145,3 +146,16 @@ class Board:
                 return True
 
         return False  # Rotation not possible
+    
+    #locks the piece in 
+    def lock_piece(self):
+        for row, col, i in self.cur_piece:
+            self.board[row][col] = i
+        
+        self.initialize_piece(randrange(7))
+
+    def clear_lines(self):
+        filtered_array = [row for row in self.board if -1 in row]
+        removed_rows_count = 20 - len(filtered_array)
+        self.board = [[-1] * 10 for _ in range(removed_rows_count)] + filtered_array
+        return removed_rows_count

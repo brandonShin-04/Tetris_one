@@ -27,8 +27,7 @@ while running:
             if event.key == pygame.K_p:
                 events.start = True
                 events.update_timers()
-                piece_index = randrange(7)
-                board.initialize_piece(piece_index)
+                board.initialize_piece(True)
 
             if events.start:
                 if event.key == pygame.K_s:

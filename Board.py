@@ -14,12 +14,16 @@ class Board:
 
         self.piece = Piece(self.grid.topleft[0], self.grid.topright[1], height * .8 / 20)
 
+        self.next_box = pygame.Rect(self.grid.left + self.piece.block_length * 13, self.grid.top, height * .2, height * .2)
+        pygame.draw.rect(screen, (255,255,255), self.next_box, width = 2)
+
         #board is a 20 x 10 array that contains rect objects
         #-1 indicates that it is empty, 0 <= i <= 6 indicates the color of the block
         self.board = [[-1] * 10 for _ in range(20)]
         
         #cur_piece is the an array of all the blocks in the current tetrimo that is moving
         self.cur_piece = [] #type (row, col, piece_index)
+        self.next_piece = [] #type (row, col, piece_index)
 
     #Draws board with gridlines and then updates all the tetris piece
     def draw_game(self, start):
@@ -40,11 +44,19 @@ class Board:
             y = self.grid.top + row * self.grid.height / 20
             pygame.draw.line(self.screen, (55, 55, 55), (self.grid.left, y), (self.grid.right, y))
 
+        
+        pygame.draw.rect(self.screen, (255,255,255), self.next_box, width = 2)
+
     #draws all the blocks on the board
     def draw_piece(self):
         #draw the current pieces and their positions
         for piece in self.cur_piece:
             block = self.piece.get_block(piece[0], piece[1], piece[2])
+            pygame.draw.rect(self.screen, block[1], block[0])
+
+        #draw the next piece into the next box
+        for piece in self.next_piece:
+            block = self.piece.get_block(piece[0] + 1, piece[1] + 11, piece[2])
             pygame.draw.rect(self.screen, block[1], block[0])
         
         #draw the blocks in the current board
@@ -66,8 +78,15 @@ class Board:
             pygame.draw.rect(self.screen, (*block[1],50), block[0], width = 2)
     
     #sets the current piece. Returns True if new piece can be made
-    def initialize_piece(self, piece_index):
-        self.cur_piece = self.piece.create_piece(piece_index)
+    def initialize_piece(self, initial = False):
+        if initial:
+            self.cur_piece = self.piece.create_piece(randrange(7))
+            self.next_piece = self.piece.create_piece(randrange(7))
+        
+        else:
+            self.cur_piece = self.next_piece
+            self.next_piece = self.piece.create_piece(randrange(7))
+
         return self.check_valid()
     
     #move current piece down 1 returns True if sucessfully moved down

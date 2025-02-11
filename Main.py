@@ -40,10 +40,10 @@ while running:
                     board.move_horizontal(-1)
 
                 if event.key == pygame.K_e:
-                    board.rotate(True)
+                    board.rotate(False)
 
                 if event.key == pygame.K_q:
-                    board.rotate(False)
+                    board.rotate(True)
 
                 if event.key == pygame.K_SPACE:
                     board.drop()

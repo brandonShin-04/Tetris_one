@@ -172,7 +172,7 @@ class Board:
         for row, col, i in self.cur_piece:
             self.board[row][col] = i
         
-        return self.initialize_piece(randrange(7))
+        return self.initialize_piece()
 
 
 

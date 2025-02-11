@@ -1,3 +1,4 @@
+import math
 import pygame
 from Piece import Piece
 
@@ -57,42 +58,75 @@ class Board:
     #@returns True if sucessfully moved down
     def move_down(self):
         #checks if every block can move down
-        for piece in self.cur_piece:
-            if not self.check_valid(piece[0] + 1, piece[1]):
-                return False
+        if self.check_valid(dr = 1):
         
-        #updates the cur_piece down by 1 row
-        for i, piece in enumerate(self.cur_piece):
-            row, col, block_index = piece
-            self.cur_piece[i] = (row + 1, col, block_index)
-        
-        return True
-                
+            #updates the cur_piece down by 1 row
+            for i, piece in enumerate(self.cur_piece):
+                row, col, block_index = piece
+                self.cur_piece[i] = (row + 1, col, block_index)
+            
+            return True
 
+        return False
+
+    def drop(self):
+        while self.move_down():
+            pass
+                
     #move current piece right 1
     #@returns True if sucessfully moved down
     def move_horizontal(self, dc):
         #checks if every block can move right
-        for piece in self.cur_piece:
-            if not self.check_valid(piece[0], piece[1] + dc):
-                return False
-        
-        #updates the cur_piece right by 1 col
-        for i, piece in enumerate(self.cur_piece):
-            row, col, block_index = piece
-            self.cur_piece[i] = (row, col + dc, block_index)
-        
+        if self.check_valid(dc = dc):
+            #updates the cur_piece right by 1 col
+            for i, piece in enumerate(self.cur_piece):
+                row, col, block_index = piece
+                self.cur_piece[i] = (row, col + dc, block_index)
+
+            return True
+
+        return False
+    #check if row,col position is valid within the grid
+    def check_valid(self, pieces = None, dr = 0, dc = 0):
+        if pieces:
+            for row, col, _ in pieces:
+                new_row = row + dr
+                new_col = col + dc
+                
+                if ((new_row < 0 or new_row >= 20) or (new_col < 0 or new_col >= 10) or
+                        (self.board[new_row][new_col] != -1)):
+                    return False
+        else:
+            for row, col, _ in self.cur_piece:
+                new_row = row + dr
+                new_col = col + dc
+
+                if ((new_row < 0 or new_row >= 20) or (new_col < 0 or new_col >= 10) or
+                        (self.board[new_row][new_col] != -1)):
+                    return False
+            
         return True
 
-    #check if row,col position is valid within the grid
-    def check_valid(self, row, col):
-        if row < 0 or row >= 20:
-            return False
-        
-        if col < 0 or col >= 10:
-            return False
-        
-        if self.board[row][col] != -1:
-            return False
-        
-        return True
+    def rotate(self, clockwise):
+        if self.cur_piece[0][2] == 3:
+            return
+
+        center = self.cur_piece[1]  # Rotate around the second block
+        new_piece = []
+
+        for block in self.cur_piece:
+            rel_row, rel_col = block[0] - center[0], block[1] - center[1]
+            if clockwise:
+                new_row, new_col = center[0] - rel_col, center[1] + rel_row
+            else:
+                new_row, new_col = center[0] + rel_col, center[1] - rel_row
+            new_piece.append((new_row, new_col, block[2]))
+
+        offsets = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
+
+        for offset_row, offset_col in offsets:
+            if self.check_valid(new_piece, dr = offset_row, dc = offset_col):
+                self.cur_piece = [(block[0] + offset_row, block[1] + offset_col, block[2]) for block in new_piece]
+                return True
+
+        return False  # Rotation not possible

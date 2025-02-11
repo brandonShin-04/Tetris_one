@@ -10,6 +10,7 @@ clock = pygame.time.Clock()
 running = True
 
 board = Board(pygame, screen)
+start = False
 
 
 while running:
@@ -24,15 +25,25 @@ while running:
                 start = True
                 piece_index = randrange(7)
                 board.initialize_piece(piece_index)
-            
-            if event.key == pygame.K_s:
-                board.move_down()
-            
-            if event.key == pygame.K_d:
-                board.move_horizontal(1)
-            
-            if event.key == pygame.K_a:
-                board.move_horizontal(-1)
+
+            if start:
+                if event.key == pygame.K_s:
+                    board.move_down()
+                
+                if event.key == pygame.K_d:
+                    board.move_horizontal(1)
+                
+                if event.key == pygame.K_a:
+                    board.move_horizontal(-1)
+
+                if event.key == pygame.K_e:
+                    board.rotate(True)
+
+                if event.key == pygame.K_q:
+                    board.rotate(False)
+
+                if event.key == pygame.K_SPACE:
+                    board.drop()
 
     # fill the screen with a color to wipe away anything from last frame
     screen.fill("black")

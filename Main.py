@@ -19,6 +19,7 @@ events = Events(pygame, board, screen)
 
 AI_MOVE_EVENT = pygame.USEREVENT + 3  # Unique event ID
 
+# region UI components
 # Slider settings
 SLIDER_VALUES = [10, 30, 60, 200, 500]
 slider_index = 2  # Default to 60
@@ -27,7 +28,7 @@ slider_knob_rect = pygame.Rect(900 + slider_index * 60, 95, 10, 20)
 slider_dragging = False
 
 # Number input box settings
-number_input_rect = pygame.Rect(50, 100, 80, 32)
+number_input_rect = pygame.Rect(40, 120, 80, 32)
 number_input_active = False
 number_input_value = "1"
 number_input_font = pygame.font.Font(None, 32)
@@ -48,17 +49,18 @@ def draw_number_input(screen, value, active):
     pygame.draw.rect(screen, color, number_input_rect)
     label = number_input_font.render(value, True, (0,0,0))
     screen.blit(label, (number_input_rect.x+5, number_input_rect.y+5))
-    prompt = pygame.font.Font(None, 24).render("Number (1-100):", True, (255,255,255))
+    prompt = pygame.font.Font(None, 24).render("Number (1-10):", True, (255,255,255))
     screen.blit(prompt, (number_input_rect.x, number_input_rect.y-22))
 
-
+# endregion 
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-            
+        
+        # region AI settings UI
         if event.type == pygame.MOUSEBUTTONDOWN:
             if slider_rect.collidepoint(event.pos):
                 slider_dragging = True
@@ -66,8 +68,10 @@ while running:
                 number_input_active = True
             else:
                 number_input_active = False
+
         if event.type == pygame.MOUSEBUTTONUP:
             slider_dragging = False
+
         if event.type == pygame.MOUSEMOTION and slider_dragging:
             rel_x = event.pos[0] - slider_rect.x
             idx = min(max(int(rel_x / 60), 0), len(SLIDER_VALUES)-1)
@@ -88,10 +92,12 @@ while running:
                     val = int(number_input_value) if number_input_value else 1
                     if val < 1:
                         number_input_value = "1"
-                    elif val > 100:
-                        number_input_value = "100"
+                    elif val > 10:
+                        number_input_value = "10"
                 except ValueError:
                     number_input_value = "1"
+
+        # endregion
                 
             if not events.start and event.key == pygame.K_p:
                 events.start = True

@@ -25,4 +25,12 @@ I am not sure if we should reward the agent based on each block placement, or ov
 
 Tools: I will mainly aim to not reconstruct the CNN algorithms but rather use pre-existing libraries as my main objective
 
+
+Ok so as we get started I first created a random simple three layer neural network that uses a relu activation function, with random weights.
+Here's a video of it playing the game.
+Wait oops, that was a video of my friend playing tetris for the first time, and as we have it a good benchmark I want my neural network to have to beat tetris.
+
+I added a couple UI components to handle training, which included the speed at which the game's tick rate was handled, and how many 'agents' I wanted to have in each generation.
+
+My first challenge was having multiple instantces of the tetris game running at the same time.
    

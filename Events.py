@@ -18,6 +18,7 @@ class Events:
 
         #AI Param
         self.AI_setting = False
+        self.AI_tick = 60
         
 
         self.update_timers()
@@ -38,7 +39,8 @@ class Events:
     
     def update_timers(self):
         if self.AI_setting:
-            interval = int((self.tickRate))
+            interval = int((self.AI_tick))
+            print(interval)
         else:
             interval = int((self.G / self.gs[self.level] * 1000) / 60)
 

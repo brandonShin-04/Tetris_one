@@ -8,14 +8,15 @@ from tetrisNN import TetrisNN
 
 # pygame setup
 pygame.init()
-screen = pygame.display.set_mode((1200, 675))
+screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN | pygame.NOFRAME)
 clock = pygame.time.Clock()
 running = True
 
-board = Board(pygame, screen)
+agents = [] # 
+curAgent = 0 #current agent displayed
+board = Board(pygame, *screen.get_size())
 
-
-events = Events(pygame, board, screen)
+events = Events(pygame, board)
 
 AI_MOVE_EVENT = pygame.USEREVENT + 3  # Unique event ID
 
@@ -136,8 +137,8 @@ while running:
 
             if event.key == pygame.K_r:
                 # Reset game state
-                board = Board(pygame, screen)
-                events = Events(pygame, board, screen)
+                board = Board(pygame, *screen.get_size())
+                events = Events(pygame, board)
                 model = None
                 slider_index = 2  # Reset slider to default (60)
                 number_input_value = "1"
@@ -174,8 +175,8 @@ while running:
     screen.fill("black")
 
     # RENDER YOUR GAME HERE
-    board.draw_game(events.start)
-    events.update_text()
+    board.draw_game(events.start, screen)
+    events.update_text(screen)
     draw_slider(screen, slider_index)
     draw_number_input(screen, number_input_value, number_input_active)
 

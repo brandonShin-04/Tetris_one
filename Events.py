@@ -11,15 +11,13 @@ class Events:
 
     DROP_PIECE = pygame.USEREVENT + 1
 
-    def __init__(self, pygame : pygame, board : Board, screen : pygame.surface.Surface):
+    def __init__(self, pygame : pygame, board : Board):
         self.pygame = pygame
         self.board = board
-        self.screen = screen
 
         #AI Param
         self.AI_setting = False
         self.AI_tick = 60
-        
 
         self.update_timers()
 
@@ -31,19 +29,14 @@ class Events:
 
         self.lock = False
         pygame.font.init()
-
-
         self.font = pygame.font.Font(None, 36) 
         self.game_over_font = pygame.font.Font(None, 100) 
 
-    
     def update_timers(self):
         if self.AI_setting:
             interval = int((self.AI_tick))
-            print(interval)
         else:
             interval = int((self.G / self.gs[self.level] * 1000) / 60)
-
         self.pygame.time.set_timer(self.DROP_PIECE, interval)
 
     def handle_events(self, event):
@@ -87,22 +80,23 @@ class Events:
         if self.lines_cleared >= level * 5:
             self.level += 1
             self.lines_cleared = 0
+
+    def update_text(self, screen=None):
+        if screen is None:
+            return
         
-    
-    def update_text(self):
         text_surface = self.font.render(str(self.score), True, (255, 255, 255))
         text_rect = text_surface.get_rect(topleft=(215, 500))
 
         text_surface_2 = self.font.render("level: " + str(self.level + 1), True, (255, 255, 255))
         text_rect_2 = text_surface_2.get_rect(topleft=(215, 535))
-        self.screen.blit(text_surface, text_rect)
-        self.screen.blit(text_surface_2, text_rect_2)
+        screen.blit(text_surface, text_rect)
+        screen.blit(text_surface_2, text_rect_2)
 
         if self.game_over:
             text_surface_3 = self.game_over_font.render("GAME OVER", True, (255, 255, 255))
             text_rect_3 = text_surface_3.get_rect(
-                            center = (self.screen.get_width() // 2, self.screen.get_height() // 2))
-            self.screen.blit(text_surface_3, text_rect_3)
+                            center = (screen.get_width() // 2, screen.get_height() // 2))
+            screen.blit(text_surface_3, text_rect_3)
 
-    
-        
+

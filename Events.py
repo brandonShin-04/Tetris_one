@@ -16,6 +16,10 @@ class Events:
         self.board = board
         self.screen = screen
 
+        #AI Param
+        self.AI_setting = False
+        
+
         self.update_timers()
 
         self.start = False
@@ -27,12 +31,17 @@ class Events:
         self.lock = False
         pygame.font.init()
 
+
         self.font = pygame.font.Font(None, 36) 
         self.game_over_font = pygame.font.Font(None, 100) 
 
     
     def update_timers(self):
-        interval = int((self.G / self.gs[self.level] * 1000) / 60)
+        if self.AI_setting:
+            interval = int((self.tickRate))
+        else:
+            interval = int((self.G / self.gs[self.level] * 1000) / 60)
+
         self.pygame.time.set_timer(self.DROP_PIECE, interval)
 
     def handle_events(self, event):
@@ -54,7 +63,10 @@ class Events:
             self.game_over = True
             
         self.update_score(self.board.clear_lines())
-        self.update_timers()
+
+        if not self.AI_setting:
+            self.update_timers()
+
         self.lock = False
 
     def update_score(self, cleared_lines):

@@ -78,6 +78,7 @@ class Board:
             pygame.draw.rect(self.screen, (*block[1],50), block[0], width = 2)
     
     #sets the current piece. Returns True if new piece can be made
+    #returns the piece index for the current and next piece
     def initialize_piece(self, initial = False):
         if initial:
             self.cur_piece = self.piece.create_piece(randrange(7))
@@ -174,7 +175,9 @@ class Board:
         
         return self.initialize_piece()
 
-
+    def get_board(self):
+        new_board = [[1 if cell != -1 else 0 for cell in row] for row in self.board]
+        return new_board
 
     def clear_lines(self):
         filtered_array = [row for row in self.board if -1 in row]

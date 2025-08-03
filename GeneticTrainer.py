@@ -1,0 +1,96 @@
+import random
+import copy
+import torch
+
+class GeneticTrainer:
+    def __init__(self, agent_class, population_size=100, mutation_rate=0.05, elite_fraction=0.1):
+        """
+        agent_class: class of the agent, must have .model (nn.Module) and .fitness attribute
+        population_size: number of agents per generation
+        mutation_rate: probability of mutating each neural network parameter
+        elite_fraction: fraction of top agents to carry over unchanged
+        """
+        self.agent_class = agent_class
+        self.population_size = population_size
+        self.mutation_rate = mutation_rate
+        self.elite_fraction = elite_fraction
+        self.population = [self.agent_class(agentNumber=i+1, generation=0) for i in range(self.population_size)]
+
+    def evaluate_fitness(self, fitness_function):
+        """
+        fitness_function: function(agent) -> float
+        Sets agent.fitness for each agent in the population.
+        """
+        for agent in self.population:
+            agent.fitness = fitness_function(agent)
+
+    def select_elite(self):
+        """
+        Returns the top elite_fraction of agents sorted by fitness (descending).
+        """
+        sorted_agents = sorted(self.population, key=lambda a: a.fitness, reverse=True)
+        elite_count = max(1, int(self.elite_fraction * self.population_size))
+        return sorted_agents[:elite_count]
+
+    def select_parents(self):
+        """
+        Selects parents using roulette wheel selection based on fitness.
+        Returns a list of parent agents.
+        """
+        total_fitness = sum(agent.fitness for agent in self.population)
+        if total_fitness == 0:
+            return random.choices(self.population, k=self.population_size)
+        selection_probs = [agent.fitness / total_fitness for agent in self.population]
+        return random.choices(self.population, weights=selection_probs, k=self.population_size)
+
+    def crossover(self, parent1, parent2):
+        """
+        Returns a new agent by crossing over parent1 and parent2 neural networks.
+        Assumes model parameters are 1D tensors.
+        """
+        child = self.agent_class(agentNumber=0, generation=parent1.generation+1)
+        for (name, param1), (_, param2), (_, child_param) in zip(
+            parent1.model.named_parameters(),
+            parent2.model.named_parameters(),
+            child.model.named_parameters()
+        ):
+            # Flatten, single-point crossover
+            p1 = param1.data.view(-1)
+            p2 = param2.data.view(-1)
+            crossover_point = random.randint(0, p1.shape[0] - 1)
+            new_data = torch.cat([p1[:crossover_point], p2[crossover_point:]])
+            child_param.data.copy_(new_data.view(child_param.data.shape))
+        return child
+
+    def mutate(self, agent):
+        """
+        Mutates the agent's neural network weights in-place.
+        """
+        for param in agent.model.parameters():
+            if param.requires_grad:
+                noise = torch.randn_like(param) * 0.1
+                mask = (torch.rand_like(param) < self.mutation_rate).float()
+                param.data += noise * mask
+
+    def next_generation(self):
+        """
+        Produces the next generation of agents.
+        """
+        elite = self.select_elite()
+        new_population = [copy.deepcopy(agent) for agent in elite]
+
+        parents = self.select_parents()
+        while len(new_population) < self.population_size:
+            p1, p2 = random.sample(parents, 2)
+            child = self.crossover(p1, p2)
+            self.mutate(child)
+            child.agentNumber = len(new_population) + 1
+            new_population.append(child)
+
+        self.population = new_population[:self.population_size]
+
+    def get_best_agent(self):
+        """
+        Returns the agent with the highest fitness.
+        """
+        return max(self.population, key=lambda a: a.fitness)

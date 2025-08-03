@@ -81,17 +81,24 @@ class Events:
             self.level += 1
             self.lines_cleared = 0
 
-    def update_text(self, screen=None):
+    def update_text(self, screen=None, agent_num=None, generation=None):
         if screen is None:
             return
         
         text_surface = self.font.render(str(self.score), True, (255, 255, 255))
-        text_rect = text_surface.get_rect(topleft=(215, 500))
+        text_rect = text_surface.get_rect(topleft=(155, 500))
 
         text_surface_2 = self.font.render("level: " + str(self.level + 1), True, (255, 255, 255))
-        text_rect_2 = text_surface_2.get_rect(topleft=(215, 535))
+        text_rect_2 = text_surface_2.get_rect(topleft=(155, 535))
         screen.blit(text_surface, text_rect)
         screen.blit(text_surface_2, text_rect_2)
+
+        # Add agent info if AI_setting is True and parameters are provided
+        if self.AI_setting and agent_num is not None and generation is not None:
+            agent_info = f"Agent #{agent_num} | Generation {generation}"
+            agent_surface = self.font.render(agent_info, True, (255, 255, 0))
+            agent_rect = agent_surface.get_rect(topleft=(155, 570))
+            screen.blit(agent_surface, agent_rect)
 
         if self.game_over:
             text_surface_3 = self.game_over_font.render("GAME OVER", True, (255, 255, 255))

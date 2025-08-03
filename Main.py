@@ -2,21 +2,22 @@
 from random import randrange
 import pygame
 import torch
+from AIAgent import AIAgent
 from Board import Board
 from Events import Events
 from tetrisNN import TetrisNN
 
 # pygame setup
 pygame.init()
-screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN | pygame.NOFRAME)
+screen = pygame.display.set_mode((1200, 675))
 clock = pygame.time.Clock()
 running = True
 
-agents = [] # 
-curAgent = 0 #current agent displayed
-board = Board(pygame, *screen.get_size())
+agents, curAgent, AI_mode = [], 0, False 
 
-events = Events(pygame, board)
+#player params
+board, events, playerMode = None, None, False
+
 
 AI_MOVE_EVENT = pygame.USEREVENT + 3  # Unique event ID
 
@@ -31,7 +32,7 @@ slider_dragging = False
 # Number input box settings
 number_input_rect = pygame.Rect(40, 120, 80, 32)
 number_input_active = False
-number_input_value = "1"
+number_input_value = "5"
 number_input_font = pygame.font.Font(None, 32)
 
 def draw_slider(screen, index):
@@ -54,6 +55,7 @@ def draw_number_input(screen, value, active):
     screen.blit(prompt, (number_input_rect.x, number_input_rect.y-22))
 
 # endregion 
+
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
@@ -61,7 +63,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
         
-        # region AI settings UI
+        # region AI settings UI events
         if event.type == pygame.MOUSEBUTTONDOWN:
             if slider_rect.collidepoint(event.pos):
                 slider_dragging = True
@@ -99,23 +101,19 @@ while running:
                     number_input_value = "1"
 
         # endregion
-                
-            if not events.start and event.key == pygame.K_p:
+            
+            #region real player settings
+            if not events and event.key == pygame.K_p:
+                board = Board(pygame, *screen.get_size())  
+                events = Events(pygame, board)
+
+                board.initialize_piece(True)
                 events.start = True
                 events.update_timers()
-                board.initialize_piece(True)
-                
-            if not events.start and event.key == pygame.K_o:
-                events.start = True
-                events.AI_setting = True
-                events.AI_tick = SLIDER_VALUES[slider_index]  # Use slider value
 
-                events.update_timers()
-                board.initialize_piece(True)
-                model = TetrisNN(202, 4)
-                pygame.time.set_timer(AI_MOVE_EVENT, events.AI_tick)  # Trigger every 250 ms (0.25s)
+                playerMode = True
 
-            if events.start:
+            if playerMode and events.start:
                 if event.key == pygame.K_s:
                     board.move_down()
                 
@@ -134,40 +132,52 @@ while running:
                 if event.key == pygame.K_SPACE:
                     board.drop()
                     events.handle_lock_piece()
+            
+            #endregion 
+            
+            if not events and event.key == pygame.K_o:
+                #create n agents
+                for i in range(int(number_input_value)):
+                    agents.append(AIAgent(pygame, *screen.get_size(), i+1, 0, SLIDER_VALUES[slider_index]))
+
+                pygame.time.set_timer(AI_MOVE_EVENT, SLIDER_VALUES[slider_index] + 50)
+                AI_mode = True
+            
+            if AI_mode and event.key == pygame.K_RIGHT:
+                curAgent = (curAgent + 1) % len(agents)
+
 
             if event.key == pygame.K_r:
-                # Reset game state
-                board = Board(pygame, *screen.get_size())
-                events = Events(pygame, board)
+                # Reset entire main state
+                agents.clear()
+                curAgent = 0
+                AI_mode = False
+                board, events, playerMode = None, None, False
                 model = None
-                slider_index = 2  # Reset slider to default (60)
+                slider_index = 2
                 number_input_value = "1"
                 number_input_active = False
-                pygame.time.set_timer(AI_MOVE_EVENT, 0)  # Stop AI timer
+                pygame.time.set_timer(AI_MOVE_EVENT, 0)
+                # Optionally, clear the screen immediately
+                screen.fill("black")
+                pygame.display.flip()
+                continue  # Skip further processing for this event
 
-        if events.start and event.type == AI_MOVE_EVENT:
-            state = model.get_game_state(board.get_board(), board.cur_piece[0][2], board.next_piece[0][2])
-
-            with torch.no_grad():
-                action_scores = model(state)
-
-            action = torch.argmax(action_scores).item()
+        if event.type == AI_MOVE_EVENT:
+            i = 0
+            for agent in agents:
+                i += agent.step()
             
-            if action == 0:
-                board.drop()
-                events.handle_lock_piece()
-
-            if action == 1:
-                board.move_horizontal(1)
-    
-            if action == 2:
-                board.move_horizontal(-1)
-
-            if action == 3:
-                board.rotate(False)
-
+            if i == len(agents):
+                
+            
         else:
-            events.handle_events(event)
+            if events:
+                events.handle_events(event)
+            
+            if AI_mode:
+                for agent in agents:
+                    agent.handle_events(event)
     
 
 
@@ -175,10 +185,14 @@ while running:
     screen.fill("black")
 
     # RENDER YOUR GAME HERE
-    board.draw_game(events.start, screen)
-    events.update_text(screen)
-    draw_slider(screen, slider_index)
-    draw_number_input(screen, number_input_value, number_input_active)
+    if playerMode:
+        board.draw_game(events.start, screen)
+        events.update_text(screen)
+    elif AI_mode:
+        agents[curAgent].render(screen)
+    else:
+        draw_slider(screen, slider_index)
+        draw_number_input(screen, number_input_value, number_input_active)
 
     # flip() the display to put your work on screen
     pygame.display.flip()

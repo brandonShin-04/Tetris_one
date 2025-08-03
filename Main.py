@@ -169,6 +169,7 @@ while running:
                 i += agent.step()
             
             if i == len(agents):
+                pass
                 
             
         else:

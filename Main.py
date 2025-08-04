@@ -5,6 +5,7 @@ import torch
 from AIAgent import AIAgent
 from Board import Board
 from Events import Events
+from GeneticTrainer import GeneticTrainer
 from tetrisNN import TetrisNN
 
 # pygame setup
@@ -13,7 +14,7 @@ screen = pygame.display.set_mode((1200, 675))
 clock = pygame.time.Clock()
 running = True
 
-agents, curAgent, AI_mode = [], 0, False 
+curAgent, AI_mode = 0, False 
 
 #player params
 board, events, playerMode = None, None, False
@@ -95,8 +96,8 @@ while running:
                     val = int(number_input_value) if number_input_value else 1
                     if val < 1:
                         number_input_value = "1"
-                    elif val > 10:
-                        number_input_value = "10"
+                    elif val > 100:
+                        number_input_value = "100"
                 except ValueError:
                     number_input_value = "1"
 
@@ -137,19 +138,21 @@ while running:
             
             if not events and event.key == pygame.K_o:
                 #create n agents
-                for i in range(int(number_input_value)):
-                    agents.append(AIAgent(pygame, *screen.get_size(), i+1, 0, SLIDER_VALUES[slider_index]))
+                agents = GeneticTrainer(pygame, screen, ai_tick=SLIDER_VALUES[slider_index], population_size=number_input_value)
 
                 pygame.time.set_timer(AI_MOVE_EVENT, SLIDER_VALUES[slider_index] + 50)
                 AI_mode = True
             
             if AI_mode and event.key == pygame.K_RIGHT:
-                curAgent = (curAgent + 1) % len(agents)
+                curAgent = (curAgent + 1) % agents.population_size
+            
+            if AI_mode and event.key == pygame.K_LEFT:
+                curAgent = (curAgent - 1) % agents.population_size
 
 
             if event.key == pygame.K_r:
                 # Reset entire main state
-                agents.clear()
+                agents.reset()
                 curAgent = 0
                 AI_mode = False
                 board, events, playerMode = None, None, False
@@ -164,21 +167,15 @@ while running:
                 continue  # Skip further processing for this event
 
         if event.type == AI_MOVE_EVENT:
-            i = 0
-            for agent in agents:
-                i += agent.step()
+            agents.step()
             
-            if i == len(agents):
-                pass
-                
             
         else:
             if events:
                 events.handle_events(event)
             
             if AI_mode:
-                for agent in agents:
-                    agent.handle_events(event)
+                agents.handle_events(event)
     
 
 
@@ -190,7 +187,7 @@ while running:
         board.draw_game(events.start, screen)
         events.update_text(screen)
     elif AI_mode:
-        agents[curAgent].render(screen)
+        agents.render(curAgent, screen)
     else:
         draw_slider(screen, slider_index)
         draw_number_input(screen, number_input_value, number_input_active)

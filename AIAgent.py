@@ -5,7 +5,7 @@ from Events import Events
 from tetrisNN import TetrisNN
 
 class AIAgent:
-    def __init__(self, pygame: int, width: int, height: int, agentNumber: int, generation = 0, ai_tick=60, ):
+    def __init__(self, pygame: pygame, width: int, height: int, agentNumber: int, generation = 0, ai_tick=60, ):
         """
         :param pygame: pygame module (for compatibility)
         :param screen: pygame.Surface or None (if not visible)

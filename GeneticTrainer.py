@@ -2,19 +2,20 @@ import random
 import copy
 import torch
 
+from AIAgent import AIAgent
+
 class GeneticTrainer:
-    def __init__(self, agent_class, population_size=100, mutation_rate=0.05, elite_fraction=0.1):
+    def __init__(self, pygame, screen, ai_tick, population_size=100, mutation_rate=0.05, elite_fraction=0.1):
         """
         agent_class: class of the agent, must have .model (nn.Module) and .fitness attribute
         population_size: number of agents per generation
         mutation_rate: probability of mutating each neural network parameter
         elite_fraction: fraction of top agents to carry over unchanged
         """
-        self.agent_class = agent_class
-        self.population_size = population_size
+        self.population_size = int(population_size)
         self.mutation_rate = mutation_rate
         self.elite_fraction = elite_fraction
-        self.population = [self.agent_class(agentNumber=i+1, generation=0) for i in range(self.population_size)]
+        self.population = [AIAgent(pygame, *screen.get_size(), agentNumber=i+1, generation=0, ai_tick=ai_tick) for i in range(self.population_size)]
 
     def evaluate_fitness(self, fitness_function):
         """
@@ -94,3 +95,17 @@ class GeneticTrainer:
         Returns the agent with the highest fitness.
         """
         return max(self.population, key=lambda a: a.fitness)
+    
+    def step(self):
+        for agent in self.population:
+            agent.step()
+    
+    def handle_events(self, event):
+        for agent in self.population:
+            agent.handle_events(event)
+
+    def render(self, curAgent: int, screen):
+        self.population[curAgent].render(screen)
+    
+    def reset(self):
+        self.population.clear()

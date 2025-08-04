@@ -15,9 +15,10 @@ class AIAgent:
 
         self.agentNumber = agentNumber
         self.generation = generation
+        self.pygame = pygame
 
-        self.board = Board(pygame, width, height)
-        self.events = Events(pygame, self.board)
+        self.board = Board(self.pygame, width, height)
+        self.events = Events(self.pygame, self.board)
 
         self.events.AI_tick = ai_tick
         self.events.AI_setting = True
@@ -27,11 +28,13 @@ class AIAgent:
         self.model = TetrisNN(202, 4)
         self.board.initialize_piece(True)
 
+        self.fitness = 0
+
     
     def step(self):
         """Run one AI step (choose and perform an action)."""
         if not self.events.start:
-            return 0
+            return 1
         
         state = self.model.get_game_state(
             self.board.get_board(),
@@ -54,9 +57,51 @@ class AIAgent:
         elif action == 3:
             self.board.rotate(False)
 
-        return self.events.game_over
-        
 
+        return self.events.game_over
+
+    def calculate_fitness(self):
+        """
+        Fitness function for evaluating the agent after the game.
+        Combines score, holes, and bumpiness for a composite fitness.
+        """
+        score = self.events.score
+        board = self.board.board  # 20x10 grid
+
+        # Calculate holes: empty cell with at least one filled cell above in the same column
+        holes = 0
+        for col in range(10):
+            block_found = False
+            for row in range(20):
+                if board[row][col] != -1:
+                    block_found = True
+                elif block_found and board[row][col] == -1:
+                    holes += 1
+
+        # Calculate heights for each column
+        heights = []
+        for col in range(10):
+            col_height = 0
+            for row in range(20):
+                if board[row][col] != -1:
+                    col_height = 20 - row
+                    break
+            heights.append(col_height)
+        aggregate_height = sum(heights)
+
+        # Calculate bumpiness: sum of absolute differences between adjacent column heights
+        bumpiness = sum(abs(heights[i] - heights[i+1]) ** 2 for i in range(9))
+
+        # Fitness: reward aggregate height and score, penalize holes and bumpiness
+        self.fitness = (
+            score * 1.0           # reward score as is
+            + aggregate_height * 5 # reward aggregate height
+            - holes * 10         # penalize holes strongly
+            - bumpiness * 5       # penalize bumpiness
+        )
+
+        if self.agentNumber == 1:
+            print(f"Generation: {self.generation} Fitness: {self.fitness} | Score: {score} | AggregateHeight: {aggregate_height * 5} | Holes: {holes * 10} | Bumpiness: {bumpiness * 5}")
 
     def handle_events(self, event):
         self.events.handle_events(event)

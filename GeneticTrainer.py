@@ -5,7 +5,7 @@ import torch
 from AIAgent import AIAgent
 
 class GeneticTrainer:
-    def __init__(self, pygame, screen, ai_tick, population_size=100, mutation_rate=0.05, elite_fraction=0.1):
+    def __init__(self, pygame, screen, ai_tick, population_size=100, mutation_rate=0.05, elite_fraction=0.2):
         """
         agent_class: class of the agent, must have .model (nn.Module) and .fitness attribute
         population_size: number of agents per generation
@@ -15,15 +15,16 @@ class GeneticTrainer:
         self.population_size = int(population_size)
         self.mutation_rate = mutation_rate
         self.elite_fraction = elite_fraction
+        self.screen = screen
         self.population = [AIAgent(pygame, *screen.get_size(), agentNumber=i+1, generation=0, ai_tick=ai_tick) for i in range(self.population_size)]
 
-    def evaluate_fitness(self, fitness_function):
+    def evaluate_fitness(self):
         """
         fitness_function: function(agent) -> float
         Sets agent.fitness for each agent in the population.
         """
         for agent in self.population:
-            agent.fitness = fitness_function(agent)
+            agent.calculate_fitness()
 
     def select_elite(self):
         """
@@ -49,7 +50,14 @@ class GeneticTrainer:
         Returns a new agent by crossing over parent1 and parent2 neural networks.
         Assumes model parameters are 1D tensors.
         """
-        child = self.agent_class(agentNumber=0, generation=parent1.generation+1)
+        # Create child agent with same init params as parent1
+        child = AIAgent(
+            parent1.pygame,
+            *self.screen.get_size(),
+            agentNumber=0,
+            generation=parent1.generation + 1,
+            ai_tick=parent1.events.AI_tick
+        )
         for (name, param1), (_, param2), (_, child_param) in zip(
             parent1.model.named_parameters(),
             parent2.model.named_parameters(),
@@ -78,15 +86,32 @@ class GeneticTrainer:
         Produces the next generation of agents.
         """
         elite = self.select_elite()
-        new_population = [copy.deepcopy(agent) for agent in elite]
+        # new_population = [copy.deepcopy(agent) for agent in elite]
+        new_population = []
+        i = 1
+        for agent in elite:
+            # Create a new agent with the same parameters
+            new_agent = AIAgent(
+                agent.pygame, 
+                *self.screen.get_size(),
+                i,
+                agent.generation + 1,
+                agent.events.AI_tick
+            )
+            # Copy model weights
+            new_agent.model.load_state_dict(agent.model.state_dict())
+            new_agent.fitness = agent.fitness
+            new_population.append(new_agent)
+            i += 1
 
         parents = self.select_parents()
         while len(new_population) < self.population_size:
             p1, p2 = random.sample(parents, 2)
             child = self.crossover(p1, p2)
             self.mutate(child)
-            child.agentNumber = len(new_population) + 1
+            child.agentNumber = i
             new_population.append(child)
+            i += 1
 
         self.population = new_population[:self.population_size]
 
@@ -97,8 +122,13 @@ class GeneticTrainer:
         return max(self.population, key=lambda a: a.fitness)
     
     def step(self):
+        i = 0
         for agent in self.population:
-            agent.step()
+            i += agent.step()
+        
+        if i == self.population_size:
+            self.evaluate_fitness()
+            self.next_generation()
     
     def handle_events(self, event):
         for agent in self.population:

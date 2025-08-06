@@ -32,5 +32,10 @@ Wait oops, that was a video of my friend playing tetris for the first time, and 
 
 I added a couple UI components to handle training, which included the speed at which the game's tick rate was handled, and how many 'agents' I wanted to have in each generation.
 
-My first challenge was having multiple instantces of the tetris game running at the same time.
-   
+My first attempt at learning consisted of a 3 layerd Neural Network that had 202 inputs, 200 for each position of the 20 x 10 grid, 1 for the type of the current block, and 1 for the type of the next block. It then had a hidden layer of 128 nodes and then an output layer of 4 nodes which were the possible moves.
+
+It also used a genetic algorithm that top the top 20 best preforming individuals and used them to populate the next generation.
+The fitness function blah blah blah
+I ran this simulation multiple times without much luck and this was the result after overnight training and 8000 generation.
+
+Dicuss limiations such as complexity, not proper information, it doesn't know what the move actually does.

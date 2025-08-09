@@ -42,8 +42,18 @@ Dicuss limiations such as complexity, not proper information, it doesn't know wh
 
 I had to trobule shoot a lot and found that using feature based input showed a lot more progress a lot quicker. 
 
+What I tried next is to manually simulate all possible board positions witht he current and next piece, and feed in each board into the neural network. That way most of the hard work of the newtwork predicting what the board will ook like is cleared.
+
+Worst case that means the neural network has to go through 1156 boards and determine which position is the best.
+
+Explain how it would do this every piece and pick the best board position, and move the piece accordingly.
+With a 100 agents, it would calculate and evaluate 115600 boards each time a piece is generated which is honestly not that bad. 
+
+
 Show first attempt.
 
-Second was to promote efficient scoring by dividing thef itness based on blocks played
+Second was to promote efficient scoring by dividing thef itness based on blocks played. I also added a time constraint that tetris pros face in higher levels which is limited moves before the block drops. I gave the ai a slight edge of 5/6 being that it could move every 5 drops it could move 6 times.
 
 Show second attempt
+
+

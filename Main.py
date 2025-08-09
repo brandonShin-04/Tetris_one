@@ -1,66 +1,129 @@
-# Example file showing a basic pygame "game loop"
-from random import randrange
+import os
+import pickle
+import time
+
+import neat
 import pygame
-from Board import Board
-from Events import Events
-
-# pygame setup
-pygame.init()
-screen = pygame.display.set_mode((1200, 675))
-clock = pygame.time.Clock()
-running = True
-
-board = Board(pygame, screen)
-
-events = Events(pygame, board, screen)
+from Tetris.Game import Game
+from Tetris.Board import PIECE_GENERATED
 
 
+class Tetris:
+    def __init__(self, screen, width, height):
+        self.game = Game(screen, width, height, 20)
+        self.screen = screen
+        self.board = self.game.board
+        self.events = self.game.events
+        self.queue = []
+    
+    def train_ai(self, genome, config, draw=False):
+        run = True
+        net = neat.nn.FeedForwardNetwork.create(genome, config)
 
-while running:
-    # poll for events
-    # pygame.QUIT event means the user clicked X to close your window
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+        self.genome1 = genome
+
+        clock = pygame.time.Clock()
+        
+        
+        while run:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return True
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_p:
+                        states[0][0]._print_board_ascii()
+                elif event.type == PIECE_GENERATED:
+                    #self.game.update_timers()
+                    states = self.game.generate_states()
+                    self.ai_generate_moves(net, states)
+                else:
+                    self.game.loop(event, self.queue)
+
+            self.screen.fill("black")
+
+            if draw:
+                self.game.draw()
+   
+            pygame.display.flip()
+
+            clock.tick(120)  # limits FPS to 60
+
+            pygame.display.update()
+
+            if self.events.game_over:
+                genome.fitness = self.events.score
+                #genome.fitness = int(self.events.score / (self.board.piecesPlayed / 10))
+                break
             
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_p:
-                events.start = True
-                events.update_timers()
-                board.initialize_piece(True)
+            # print('1')
 
-            if events.start:
-                if event.key == pygame.K_s:
-                    board.move_down()
-                
-                if event.key == pygame.K_d:
-                    board.move_horizontal(1)
-                
-                if event.key == pygame.K_a:
-                    board.move_horizontal(-1)
+        return False
 
-                if event.key == pygame.K_e:
-                    board.rotate(False)
+    def ai_generate_moves(self, net, states):
+        if not states:
+            return
+        
+        best_score = float('-inf')
+        
+        for parameters, move_set in states:
+            # Get neural network output for this board state
+            output = net.activate(parameters.return_all_params())
+            score = output[0]  # Assuming single output node
+            
+            if score > best_score:
+                best_score = score
+                self.queue = move_set
+        
+        
+    
+def eval_genomes(genomes, config):
+    """
+    Run each genome against eachother one time to determine the fitness.
+    """
+    width, height = 1200, 675
+    screen = pygame.display.set_mode((width, height))
+    pygame.display.set_caption("Tetris")
 
-                if event.key == pygame.K_q:
-                    board.rotate(True)
+    for i, (genome_id, genome) in enumerate(genomes):
+        print(round(i), end=" ")
+        genome.fitness = 0
+        tetris = Tetris(screen, width, height)
+        force_quit = tetris.train_ai(genome, config, draw=True)
 
-                if event.key == pygame.K_SPACE:
-                    board.drop()
-                    events.handle_lock_piece()
-        else:
-            events.handle_events(event)
+        if force_quit:
+            quit()
 
-    # fill the screen with a color to wipe away anything from last frame
-    screen.fill("black")
+def run_neat(config):
+    p = neat.Checkpointer.restore_checkpoint('neat-checkpoint-2(Attempt 1)')
+    #p = neat.Population(config)
+    p.add_reporter(neat.StdOutReporter(True))
+    stats = neat.StatisticsReporter()
+    p.add_reporter(stats)
+    p.add_reporter(neat.Checkpointer(1))
 
-    # RENDER YOUR GAME HERE
-    board.draw_game(events.start)
-    events.update_text()
+    winner = p.run(eval_genomes, 10000)
+    with open("best.pickle", "wb") as f:
+        pickle.dump(winner, f)
 
-    # flip() the display to put your work on screen
-    pygame.display.flip()
+def test_best_network(config):
+    with open("best.pickle", "rb") as f:
+        winner = pickle.load(f)
+    winner_net = neat.nn.FeedForwardNetwork.create(winner, config)
 
-    clock.tick(60)  # limits FPS to 60
+    width, height = 1200, 675
+    screen = pygame.display.set_mode((width, height))
+    pygame.display.set_caption("Tetris")
+    tetris = Tetris(screen, width, height)
+    tetris.test_ai(winner_net)
 
-pygame.quit()
+
+if __name__ == '__main__':
+    local_dir = os.path.dirname(__file__)
+    config_path = os.path.join(local_dir, 'config.txt')
+
+    config = neat.Config(neat.DefaultGenome, neat.DefaultReproduction,
+                         neat.DefaultSpeciesSet, neat.DefaultStagnation,
+                         config_path)
+
+    run_neat(config)
+    #test_best_network(config)

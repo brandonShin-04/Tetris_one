@@ -1,5 +1,5 @@
 import pygame
-from Board import Board
+from .Board import Board
 
 class Events:
 
@@ -10,13 +10,12 @@ class Events:
     score = 0
 
     DROP_PIECE = pygame.USEREVENT + 1
+    MOVE_PIECE = pygame.USEREVENT + 2
 
     def __init__(self, pygame : pygame, board : Board, screen : pygame.surface.Surface):
         self.pygame = pygame
         self.board = board
         self.screen = screen
-
-        self.update_timers()
 
         self.start = False
         self.game_over = False
@@ -31,16 +30,35 @@ class Events:
         self.game_over_font = pygame.font.Font(None, 100) 
 
     
-    def update_timers(self):
-        interval = int((self.G / self.gs[self.level] * 1000) / 60)
+    def update_timers(self, tick = None):
+        if tick:
+            interval = min(int(tick),int((self.G / self.gs[self.level] * 1000) / 60))
+            self.pygame.time.set_timer(self.MOVE_PIECE, int(interval * 5/6))
+        else:
+            interval = int((self.G / self.gs[self.level] * 1000) / 60)
+            
         self.pygame.time.set_timer(self.DROP_PIECE, interval)
 
-    def handle_events(self, event):
+    def handle_events(self, event, queue=None):
+        if event.type == self.MOVE_PIECE:
+            if queue:
+                move = queue.pop(0)
+
+                if move == 0:  # Move left
+                    self.board.move_horizontal(self.board.cur_piece, -1)
+                elif move == 1:  # Move right
+                    self.board.move_horizontal(self.board.cur_piece, 1)
+                elif move == 2:  # Rotate
+                    self.board.rotate(self.board.cur_piece, True, True)
+                elif move == 3:  # Drop
+                    self.board.drop(self.board.cur_piece)
+
         if event.type == self.DROP_PIECE:
             self.handle_DROP_PEICE_event()
+        
     
     def handle_DROP_PEICE_event(self):
-        if not self.board.move_down():
+        if not self.board.move_down(self.board.cur_piece):
             if self.lock:
                 self.handle_lock_piece()
             else:
@@ -54,7 +72,6 @@ class Events:
             self.game_over = True
             
         self.update_score(self.board.clear_lines())
-        self.update_timers()
         self.lock = False
 
     def update_score(self, cleared_lines):

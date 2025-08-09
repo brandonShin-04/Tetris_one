@@ -1,0 +1,41 @@
+#Machine Learning for Tetris using genetic algorithm and CNNS
+
+### Introduction
+As a aspiring ML/AI engineering with interest in agents, I believe that creating an AI to learn and beat tetris would be exciting and helpful. This paper will follow an
+indept view of my process in developing a said agent
+
+What I have to work with
+
+I already have a barebones version of tetris that I had made a couple years back as a fun project. It is almost fully funciton, except for niech tetris actions such as t-spin. Using this
+I want to deploy an agent that can learn how to play tetris
+
+Preconceptions:
+While my ML/AI knowledge is very limited I have a general idea of how I want to approach this. My overall 'learning' algorithm will follow the genetic algorithm, which will have
+a generation of about 100 CNNs that will attempt to play tetris.
+
+The CNN will basically have 4 outputs, left, right, rotate, and hold. With regards to rotation, CC and CCW are basically the same output, and we will not worry about dropping as speed
+is not the main object, but rather the ultimate placing of the block.
+I am not sure if we should reward the agent based on each block placement, or overall score, but the reward will be based as follows, in descending order
+
+1. Score
+2. height of the board
+3. How level the board is
+4. how many holes there are
+
+
+Tools: I will mainly aim to not reconstruct the CNN algorithms but rather use pre-existing libraries as my main objective
+
+
+Ok so as we get started I first created a random simple three layer neural network that uses a relu activation function, with random weights.
+Here's a video of it playing the game.
+Wait oops, that was a video of my friend playing tetris for the first time, and as we have it a good benchmark I want my neural network to have to beat tetris.
+
+I added a couple UI components to handle training, which included the speed at which the game's tick rate was handled, and how many 'agents' I wanted to have in each generation.
+
+My first attempt at learning consisted of a 3 layerd Neural Network that had 202 inputs, 200 for each position of the 20 x 10 grid, 1 for the type of the current block, and 1 for the type of the next block. It then had a hidden layer of 128 nodes and then an output layer of 4 nodes which were the possible moves.
+
+It also used a genetic algorithm that top the top 20 best preforming individuals and used them to populate the next generation.
+The fitness function blah blah blah
+I ran this simulation multiple times without much luck and this was the result after overnight training and 8000 generation.
+
+Dicuss limiations such as complexity, not proper information, it doesn't know what the move actually does.

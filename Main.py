@@ -33,7 +33,6 @@ class Tetris:
                     if event.key == pygame.K_p:
                         states[0][0]._print_board_ascii()
                 elif event.type == PIECE_GENERATED:
-                    #self.game.update_timers()
                     states = self.game.generate_states()
                     self.ai_generate_moves(net, states)
                 else:
@@ -51,8 +50,8 @@ class Tetris:
             pygame.display.update()
 
             if self.events.game_over:
-                genome.fitness = self.events.score
-                #genome.fitness = int(self.events.score / (self.board.piecesPlayed / 10))
+                #genome.fitness = self.events.score
+                genome.fitness = int(self.events.score / (self.board.piecesPlayed / 10))
                 break
             
             # print('1')
@@ -94,7 +93,7 @@ def eval_genomes(genomes, config):
             quit()
 
 def run_neat(config):
-    p = neat.Checkpointer.restore_checkpoint('neat-checkpoint-2(Attempt 1)')
+    p = neat.Checkpointer.restore_checkpoint('neat-checkpoint-3')
     #p = neat.Population(config)
     p.add_reporter(neat.StdOutReporter(True))
     stats = neat.StatisticsReporter()

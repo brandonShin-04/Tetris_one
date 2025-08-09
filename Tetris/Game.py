@@ -15,7 +15,7 @@ class Game:
         self.screen = screen
 
         self.board = Board(pygame, self.screen) 
-        self.events = Events(pygame, self.board, self.screen)
+        self.events = Events(pygame, self.board, self.screen, tick)
         self.tick = tick
 
         self.events.start=True

@@ -4,7 +4,7 @@ from .Board import Board
 class Events:
 
     G = 256 # rows per frame
-    gs = [4,6,8,10,12,16,32,48,64,80,96,112] # multipler for G where i is level
+    gs = [4,6,8,10,12,16,32,48,64,80,96,112,130,160,200] # multipler for G where i is level
 
     level = 0
     score = 0
@@ -12,7 +12,7 @@ class Events:
     DROP_PIECE = pygame.USEREVENT + 1
     MOVE_PIECE = pygame.USEREVENT + 2
 
-    def __init__(self, pygame : pygame, board : Board, screen : pygame.surface.Surface):
+    def __init__(self, pygame : pygame, board : Board, screen : pygame.surface.Surface, tick: int = None):
         self.pygame = pygame
         self.board = board
         self.screen = screen
@@ -23,6 +23,8 @@ class Events:
         self.level = 0
         self.lines_cleared = 0
 
+        self.tick = tick
+
         self.lock = False
         pygame.font.init()
 
@@ -31,8 +33,11 @@ class Events:
 
     
     def update_timers(self, tick = None):
-        if tick:
-            interval = min(int(tick),int((self.G / self.gs[self.level] * 1000) / 60))
+        if self.tick:
+            if self.level < len(self.gs):
+                interval = min(int(self.tick),int((self.G / self.gs[self.level] * 1000) / 60))
+            else:
+                interval = min(int(self.tick),int((self.G / self.gs[-1] * 1000) / 60))
             self.pygame.time.set_timer(self.MOVE_PIECE, int(interval * 5/6))
         else:
             interval = int((self.G / self.gs[self.level] * 1000) / 60)
@@ -90,6 +95,11 @@ class Events:
         if self.lines_cleared >= level * 5:
             self.level += 1
             self.lines_cleared = 0
+        
+        if self.score >= 250000:
+            self.game_over = True
+        
+        self.update_timers()
         
     
     def update_text(self):

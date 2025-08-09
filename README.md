@@ -39,3 +39,11 @@ The fitness function blah blah blah
 I ran this simulation multiple times without much luck and this was the result after overnight training and 8000 generation.
 
 Dicuss limiations such as complexity, not proper information, it doesn't know what the move actually does.
+
+I had to trobule shoot a lot and found that using feature based input showed a lot more progress a lot quicker. 
+
+Show first attempt.
+
+Second was to promote efficient scoring by dividing thef itness based on blocks played
+
+Show second attempt

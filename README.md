@@ -63,4 +63,8 @@ Best fitness: 3386900.00000 - size: (1, 7) - species 1 - id 37
 
 Best individual in generation 3 meets fitness threshold - complexity: (1, 7)
 
+Here I will talk about the neat algroithm and one of its features which is speciation. Becuase we allready have an ai that clear very efficiently of 1-2 lines, how do we foster growth in such a way that maximizes clearning 4 lines at once or tetris? 
+
+Here's a thought experiment, if we were to hypotheticall grow an ai to prioritizies tetricies, it would first have to learn to stack up to 4 lines with one well. Initially that ai will lose more often because stacking gives a hgiher risk, which means that it will have a lower fitness and die out of the gene pool. However, by speciating, we can protect genomes that develope this trait by putting it into its own speicies, so it doesn't have to compete with the generation as a whole. Then it could learn to develop the final piece, which is clearing the grid by finding a white piece. We can see glimpses of this by seeing ai's that stack 9 columns, but it has yet to understand that it has to clear it with a white piece, instead of stacking infiinitly ultimately losing.
+
 

@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Evolving a Tetris-Playing Agent Using the NEAT Algorithm}
+\author{Brandon Shin \\ University of Texas at Austin \\ \texttt{brandon.shin@utexas.edu}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper documents the development of a learning agent designed to play Tetris autonomously using neuroevolutionary methods. By combining simple neural architectures with genetic algorithms, and later the NEAT (NeuroEvolution of Augmenting Topologies) framework, the agent learns to evaluate and execute optimal moves in a custom-built Tetris environment. The project reflects a self-directed exploration in artificial intelligence, combining game simulation, neural modeling, and evolutionary optimization to produce emergent strategic behavior.
+\end{abstract}
+
+\section{Introduction}
+As an aspiring machine learning engineer with a focus on reinforcement and evolutionary learning, I sought to create an AI system capable of learning to play Tetris. Tetris provides a challenging and measurable environment due to its complex board dynamics and non-deterministic gameplay.  
+The goal of this project is to train an agent using evolutionary algorithms rather than supervised learning or Q-learning, exploring how fitness-driven evolution shapes emergent problem-solving strategies.
+
+\section{Background and Motivation}
+Traditional reinforcement learning approaches for games often rely on explicit reward-based updates. However, evolutionary algorithms such as NEAT evolve the neural network itself, optimizing both topology and weights.  
+The motivation behind using NEAT was to create a population of agents that could evolve high-level strategies organically—such as clearing lines efficiently or learning to stack setups for Tetrises—without manual intervention or backpropagation.
+
+\section{System Overview}
+The base environment is a custom Tetris implementation originally created as a hobby project. It models standard piece movement, collision detection, and line clearing conditions, omitting niche mechanics such as T-spins for simplicity.  
+Agents interact with the environment through discrete actions:
+\begin{itemize}
+    \item Move Left
+    \item Move Right
+    \item Rotate
+    \item Hold/Swap Piece
+\end{itemize}
+
+Each agent consists of a small neural network connected to a genetic algorithm or NEAT population controller. The system allows batch evaluation of up to 100 agents per generation.
+
+\section{Methodology}
+\subsection{Neural Network Structure}
+The initial network design contained 202 inputs: 200 corresponding to the 20x10 Tetris grid, one for the current piece type, and one for the upcoming piece. It included a hidden layer of 128 nodes and four outputs for movement actions. A ReLU activation function was applied across hidden layers.
+
+\subsection{Genetic Algorithm}
+The initial learning algorithm used a simple GA: in each generation, the top 20 performing agents produced offspring through mutation and crossover. Fitness was defined primarily by score, adjusted by board height, smoothness, and number of holes.  
+Early experiments suggested limited success; the agent lacked contextual understanding of actions since it operated on static board representations rather than projected outcomes.
+
+\subsection{Feature-Based Input Optimization}
+To address this, the system was restructured to simulate all possible placements of the current piece (including future piece previews) and evaluate the resulting board states. Each potential board was input to the network, and the highest-scoring board configuration was chosen. Although computationally heavier, this design improved performance substantially.
+
+\section{Results}
+After implementing this revised system, 100 agents evaluated approximately 115,600 boards per generation. While early runs produced modest results, the addition of NEAT introduced speciation---a feature that allowed unique strategies to emerge without being outcompeted by shallow local optima.  
+Example log output from training demonstrates improvement across generations:
+\begin{quote}
+\texttt{Population's average fitness: 119388.46; Best fitness: 3386900.00 - Generation 3}\\
+\texttt{Best individual meets fitness threshold - complexity: (1, 7)}
+\end{quote}
+
+\section{Discussion and Limitations}
+Despite promising progress, the approach faced several limitations:
+\begin{enumerate}
+    \item The neural network was required to implicitly predict board consequences without explicit temporal awareness.
+    \item Computational cost scaled quadratically with board simulation count.
+    \item NEAT’s speciation parameters required extensive tuning to maintain diverse populations.
+\end{enumerate}
+However, the speciation mechanism demonstrated the potential for learning high-risk strategies such as Tetris stacking, where short-term performance decreases but long-term reward increases.
+
+\section{Conclusion}
+The Tetris AI project demonstrates how neuroevolution can yield emergent behaviors in a discrete game environment. Through iterative experimentation with input encoding and NEAT-based evolution, the agent evolved reliable single- and double-line clearing behavior and partial long-term planning ability.  
+This project also illustrates the broader value of combining creative problem framing with algorithmic rigor—traits essential for future research in agent-based reinforcement systems.
+
+\section*{Acknowledgements}
+This project was conducted independently as a demonstration of applied ML and AI research methodology, with the aim of supporting future undergraduate research opportunities within the UT Austin AI community.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{9}
+
+\bibitem{stanley2002neat}
+K. O. Stanley and R. Miikkulainen.  
+\textit{Evolving Neural Networks through Augmenting Topologies}.  
+Evolutionary Computation, 10(2):99–127, 2002.
+
+\bibitem{tetrisAI}
+H. Burgiel.  
+\textit{How to Lose at Tetris}.  
+Mathematical Gazette, vol. 81, 1997.
+
+\end{thebibliography}
+
+\end{document}

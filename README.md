@@ -51,7 +51,7 @@ The early model learned from an incomplete understanding of *how its moves affec
 To address this, I restructured training to **simulate every possible next move**.
 
 For each piece, the AI:
-1. Generated all possible placements and orientations (roughly 1156 boards).  
+1. Generated all possible placements and orientations for the next two moves (roughly 1156 boards).  
 2. Fed each resulting board into the CNN.  
 3. Selected the action producing the highest predicted fitness.  
 

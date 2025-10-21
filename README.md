@@ -74,6 +74,6 @@ Best individual in generation 3 meets fitness threshold - complexity: (1, 7)
 
 It is noted that the resulting neural network was fairly simple by the third generation, but could reach an astounding score.
 
-[![Watch the video](https://raw.githubusercontent.com/username/repository/branch/path/to/thumbnail.jpg)](https://raw.githubusercontent.com/username/repository/branch/path/to/video.mp4)
+[![Watch the video](https://raw.githubusercontent.com/username/repository/branch/path/to/thumbnail.jpg)]([https://raw.githubusercontent.com/username/repository/branch/path/to/video.mp4](https://github.com/brandonShin-04/Tetris_one/blob/master/Final%20Attempt.mov))
 
 

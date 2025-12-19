@@ -76,4 +76,55 @@ It is noted that the resulting neural network was fairly simple by the third gen
 
 [![Watch the video](https://raw.githubusercontent.com/username/repository/branch/path/to/thumbnail.jpg)]([https://raw.githubusercontent.com/username/repository/branch/path/to/video.mp4](https://github.com/brandonShin-04/Tetris_one/blob/master/Final%20Attempt.mov))
 
+###  NEAT Algorithm
+
+Fixed-topology networks required committing to an architecture upfront, which forced evolution to search a very high-dimensional parameter space from the beginning. This often led to slow convergence and brittle policies that did not generalize well across different board configurations. In addition, crossover between networks with the same shape but functionally different internal representations tended to produce offspring that were structurally valid but strategically incoherent.
+
+NEAT directly addresses these issues by:
+
+Starting from minimal networks and growing complexity only when it is beneficial, reducing the initial search space.
+
+Maintaining historical markings (innovation numbers) on genes, which allows structurally different networks to be aligned correctly during crossover.
+
+Using speciation so that networks only compete within structurally similar niches, protecting novel strategies from being immediately outcompeted by more established ones.
+​
+
+### Algorithm Design
+In the Tetris project, NEAT was integrated as the primary driver of policy evolution. Each agent was represented as a genome encoding a neural network that evaluated board states and produced control decisions. The population began with very simple networks, typically connecting inputs directly to outputs with no hidden nodes. Over generations, mutation operators gradually expanded the topology.
+
+Key mechanisms included:
+
+- Add-connection mutation: introduced new weighted edges between previously unconnected nodes.
+
+- Add-node mutation: split an existing connection by inserting a new hidden node, effectively increasing network depth or introducing useful intermediate features.
+
+- Weight mutation: perturbed existing weights to refine behaviors without changing topology.
+
+- Each structural mutation was assigned an innovation number, a global identifier that recorded when a particular gene first appeared in the evolutionary history. During crossover, these innovation numbers were used to line up matching genes between parents, preventing the “competing conventions” problem where semantically similar structures cannot be aligned.
+​
+
+### Speciation and Fitness Sharing
+To prevent premature convergence and to preserve emerging strategies, NEAT grouped agents into species based on structural similarity. A compatibility distance metric combined:
+
+The number of excess and disjoint genes between two genomes.
+
+The average weight difference among matching genes.
+
+Genomes whose distance fell below a threshold were assigned to the same species. Within each species, fitness was shared, meaning an agent’s effective fitness was divided by the number of individuals in its species. This encouraged diversity by:
+
+Allowing structurally novel networks to survive long enough to be optimized.
+
+Preventing a single dominant topology from taking over the entire population too early.
+​​
+
+Observed Benefits
+Introducing NEAT produced several concrete benefits in this project:
+
+Networks remained small and interpretable while still achieving high scores, thanks to incremental complexification.
+
+Evolution was better able to escape local optima, as new structural innovations were protected by speciation instead of being immediately discarded.
+
+The system required less manual tuning of architecture, shifting the design effort from guessing layer sizes to defining good mutation rates and compatibility thresholds.
+
+Overall, NEAT provided an effective and principled way to evolve both the structure and behavior of Tetris-playing agents, significantly improving over the earlier fixed-topology genetic approach.
 

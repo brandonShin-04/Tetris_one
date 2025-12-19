@@ -128,3 +128,7 @@ The system required less manual tuning of architecture, shifting the design effo
 
 Overall, NEAT provided an effective and principled way to evolve both the structure and behavior of Tetris-playing agents, significantly improving over the earlier fixed-topology genetic approach.
 
+
+https://github.com/user-attachments/assets/5cc25e1d-58bc-4d0a-b6a8-b113320b0fc4
+
+

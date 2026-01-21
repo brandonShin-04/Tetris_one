@@ -96,7 +96,7 @@ class Events:
             self.level += 1
             self.lines_cleared = 0
         
-        if self.score >= 250000:
+        if self.score >= 100000:
             self.game_over = True
         
         self.update_timers()

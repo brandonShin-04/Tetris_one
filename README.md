@@ -1,6 +1,7 @@
 # Machine Learning for Tetris using Genetic Algorithms and CNNs
 
 ### Introduction
+
 As an aspiring ML/AI engineer with an interest in agent-based learning, I set out to create an AI capable of learning and playing Tetris through self-evolution.  
 Rather than manually designing heuristics, the goal was to evolve behaviors and strategies using a genetic algorithm operating on populations of small neural networks.  
 This project documents my exploration into that process, alongside insights, refinements, and eventual transitions into feature-based evaluation and NEAT-inspired neuroevolution.
@@ -8,14 +9,15 @@ This project documents my exploration into that process, alongside insights, ref
 ---
 
 ### What I Started With
+
 I began with a **barebones Tetris engine** built a few years prior, complete with functional gameplay, piece logic, and line clearing—but lacking advanced mechanics like T-Spins.  
 This existing environment became the foundation for building and testing my AI agents.
 
 The learning framework was designed to use a **population of 100 Convolutional Neural Networks (CNNs)**, each mapping a board state to one of four possible actions:
 
-- Move Left  
-- Move Right  
-- Rotate  
+- Move Left
+- Move Right
+- Rotate
 - Hold (swap piece)
 
 Rotation direction (CW/CCW) was treated symmetrically. Dropping speed was ignored to focus on intelligent placement rather than reaction performance.
@@ -23,11 +25,12 @@ Rotation direction (CW/CCW) was treated symmetrically. Dropping speed was ignore
 ---
 
 ### Reward Function
+
 Determining a meaningful reward was crucial. The fitness of each agent was computed based on several board characteristics, weighted in descending priority:
 
-1. Score  
-2. Height of the board  
-3. Board smoothness (how “level” the surface is)  
+1. Score
+2. Height of the board
+3. Board smoothness (how “level” the surface is)
 4. Number of holes
 
 These reward components aimed to encourage stability and line-clearing without overly punishing risk-taking.
@@ -35,25 +38,30 @@ These reward components aimed to encourage stability and line-clearing without o
 ---
 
 ### First Attempt: Basic Genetic Learning
+
 The first model was a **3-layer fully connected neural network**:
-- **Input:** 202 nodes (200 grid positions + 1 for current piece + 1 for next piece)  
-- **Hidden:** 128 ReLU-activated neurons  
+
+- **Input:** 202 nodes (200 grid positions + 1 for current piece + 1 for next piece)
+- **Hidden:** 128 ReLU-activated neurons
 - **Output:** 4 control actions
 
 Each generation, the top 20 performing individuals were selected to breed the next generation through crossover and mutation. Over 8000 generations of overnight simulation produced limited progress — the AI could survive longer but didn’t understand long-term consequences or line clearing effectively.
 
 #### Key Limitation
-The early model learned from an incomplete understanding of *how its moves affected the future board*. It lacked predictive reasoning—only reactive feedback through fitness scores.
+
+The early model learned from an incomplete understanding of _how its moves affected the future board_. It lacked predictive reasoning—only reactive feedback through fitness scores.
 
 ---
 
 ### Feature-Based Input Redesign
+
 To address this, I restructured training to **simulate every possible next move**.
 
 For each piece, the AI:
-1. Generated all possible placements and orientations for the next two moves (roughly 1156 boards).  
-2. Fed each resulting board into the CNN.  
-3. Selected the action producing the highest predicted fitness.  
+
+1. Generated all possible placements and orientations for the next two moves (roughly 1156 boards).
+2. Fed each resulting board into the CNN.
+3. Selected the action producing the highest predicted fitness.
 
 With 100 agents, this evaluates roughly **115,600 board states per generation**, a computationally heavy but feasible amount.  
 This modification dramatically accelerated learning progress since it offloaded “future-state prediction” to the environment itself.
@@ -61,9 +69,10 @@ This modification dramatically accelerated learning progress since it offloaded 
 ---
 
 ### Refinements
-- **Fitness normalization:** Adjusted fitness relative to the number of blocks played, rewarding consistent survival over random success.  
-- **Movement constraints:** Added realistic timing similar to high-level Tetris play — limited moves before automatic piece drops.  
-  - The agent was granted a slight edge, moving 6 times per 5 normal ticks to maintain responsiveness.  
+
+- **Fitness normalization:** Adjusted fitness relative to the number of blocks played, rewarding consistent survival over random success.
+- **Movement constraints:** Added realistic timing similar to high-level Tetris play — limited moves before automatic piece drops.
+  - The agent was granted a slight edge, moving 6 times per 5 normal ticks to maintain responsiveness.
 
 Example excerpt from training output:
 
@@ -74,9 +83,9 @@ Best individual in generation 3 meets fitness threshold - complexity: (1, 7)
 
 It is noted that the resulting neural network was fairly simple by the third generation, but could reach an astounding score.
 
-[![Watch the video](https://raw.githubusercontent.com/username/repository/branch/path/to/thumbnail.jpg)]([https://raw.githubusercontent.com/username/repository/branch/path/to/video.mp4](https://github.com/brandonShin-04/Tetris_one/blob/master/Final%20Attempt.mov))
+[![Watch the video](https://raw.githubusercontent.com/username/repository/branch/path/to/thumbnail.jpg)](<[https://raw.githubusercontent.com/username/repository/branch/path/to/video.mp4](https://github.com/brandonShin-04/Tetris_one/blob/master/Final%20Attempt.mov)>)
 
-###  NEAT Algorithm
+### NEAT Algorithm
 
 Fixed-topology networks required committing to an architecture upfront, which forced evolution to search a very high-dimensional parameter space from the beginning. This often led to slow convergence and brittle policies that did not generalize well across different board configurations. In addition, crossover between networks with the same shape but functionally different internal representations tended to produce offspring that were structurally valid but strategically incoherent.
 
@@ -90,6 +99,7 @@ Using speciation so that networks only compete within structurally similar niche
 ​
 
 ### Algorithm Design
+
 In the Tetris project, NEAT was integrated as the primary driver of policy evolution. Each agent was represented as a genome encoding a neural network that evaluated board states and produced control decisions. The population began with very simple networks, typically connecting inputs directly to outputs with no hidden nodes. Over generations, mutation operators gradually expanded the topology.
 
 Key mechanisms included:
@@ -101,9 +111,10 @@ Key mechanisms included:
 - Weight mutation: perturbed existing weights to refine behaviors without changing topology.
 
 - Each structural mutation was assigned an innovation number, a global identifier that recorded when a particular gene first appeared in the evolutionary history. During crossover, these innovation numbers were used to line up matching genes between parents, preventing the “competing conventions” problem where semantically similar structures cannot be aligned.
-​
+  ​
 
 ### Speciation and Fitness Sharing
+
 To prevent premature convergence and to preserve emerging strategies, NEAT grouped agents into species based on structural similarity. A compatibility distance metric combined:
 
 The number of excess and disjoint genes between two genomes.
@@ -128,7 +139,4 @@ The system required less manual tuning of architecture, shifting the design effo
 
 Overall, NEAT provided an effective and principled way to evolve both the structure and behavior of Tetris-playing agents, significantly improving over the earlier fixed-topology genetic approach.
 
-
 https://github.com/user-attachments/assets/5cc25e1d-58bc-4d0a-b6a8-b113320b0fc4
-
-
